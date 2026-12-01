@@ -1,4 +1,4 @@
-.PHONY: build test vet fmt fmt-check tidy tidy-check check release-tool-check release-check release-snapshot
+.PHONY: build test unit-test vet fmt fmt-check tidy tidy-check check release-tool-check release-check release-snapshot
 
 BINARY ?= roborocli
 PKG := ./...
@@ -11,6 +11,9 @@ build:
 
 test: build
 	go run ./tests/live bin/$(BINARY)
+
+unit-test:
+	go test $(PKG)
 
 vet:
 	go vet $(PKG)
@@ -27,7 +30,7 @@ tidy:
 tidy-check:
 	go mod tidy -diff
 
-check: fmt-check tidy-check vet build
+check: fmt-check tidy-check vet unit-test build
 
 release-tool-check:
 	@$(GORELEASER) --version | grep -Eq "^GitVersion: +v?$(subst .,[.],$(GORELEASER_VERSION:v%=%))$$" || { echo "Install GoReleaser $(GORELEASER_VERSION)"; exit 1; }
